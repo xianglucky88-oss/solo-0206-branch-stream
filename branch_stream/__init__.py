@@ -7,3 +7,4 @@ from .node import Node
 from .one import parse_one
 from .stream import Stream
 from .tree_stats import summarize
+from .topology import compare_topologies
