@@ -1,4 +1,6 @@
 from .annotation import format_label
+from .archive import ArchiveStream, parse_archive
+from .archive_records import ArchiveTree, ElementDiagnostic
 from .emit import newick
 from .errors import ParseError
 from .forest import parse_forest
