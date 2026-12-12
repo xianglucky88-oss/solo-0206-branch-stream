@@ -5,11 +5,14 @@ from .frames import Frames
 from .name import parse_name
 from .suffix import consume_suffix
 
+
 class TreeMachine:
-    def __init__(self, limits):
+    def __init__(self, limits, *, exact=False, max_exponent=None):
         self.frames = Frames(limits.depth)
         self.budget = NodeBudget(limits.nodes)
         self.draft = None
+        self.exact = exact
+        self.max_exponent = max_exponent
 
     def consume(self, token):
         if self.draft is None:
@@ -22,7 +25,8 @@ class TreeMachine:
             else:
                 raise ParseError('expected-node', token.start)
             return None
-        if consume_suffix(self.draft, token):
+        if consume_suffix(self.draft, token, exact=self.exact,
+                          max_exponent=self.max_exponent):
             return None
         node = self.draft.freeze()
         if token.kind == 'comma':

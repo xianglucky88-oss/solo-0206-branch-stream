@@ -11,6 +11,9 @@ def format_label(label):
 def format_length(length):
     if length is None:
         return ''
+    from .exact import ExactNumber
+    if isinstance(length, ExactNumber):
+        return ':' + str(length)
     if not isfinite(length) or length < 0:
         raise ValueError('invalid branch length')
     return ':' + repr(float(length))

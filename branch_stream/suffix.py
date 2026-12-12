@@ -2,9 +2,15 @@ from .errors import ParseError
 from .length import parse_length
 from .name import parse_name
 
-def consume_suffix(draft, token):
+
+def consume_suffix(draft, token, *, exact=False, max_exponent=None):
     if draft.mode == 'length':
-        draft.length = parse_length(token)
+        if exact:
+            draft.exact_length = parse_length(
+                token, exact=True, max_exponent=max_exponent)
+            draft.length_text = token.text
+        else:
+            draft.length = parse_length(token)
         draft.mode = 'complete'
     elif token.kind in ('label', 'word') and draft.mode == 'unnamed':
         draft.label = parse_name(token)
