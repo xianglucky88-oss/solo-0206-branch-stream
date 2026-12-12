@@ -1,4 +1,5 @@
 from .annotation import format_label
+from .annotate import delete_annotation, set_annotation
 from .emit import newick
 from .errors import ParseError
 from .forest import parse_forest

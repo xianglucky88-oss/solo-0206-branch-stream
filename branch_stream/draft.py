@@ -7,6 +7,7 @@ class NodeDraft:
     children: tuple = ()
     label: str | None = None
     length: float | None = None
+    note: dict | None = None
 
     def freeze(self):
-        return Node(self.label, self.length, self.children)
+        return Node(self.label, self.length, self.children, self.note)

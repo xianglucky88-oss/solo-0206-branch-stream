@@ -1,4 +1,4 @@
-from .annotation import format_label, format_length
+from .annotation import format_annotation, format_label, format_length
 
 def newick(root):
     todo = [root]
@@ -9,7 +9,10 @@ def newick(root):
             continue
         if not item.children and item.label is None:
             raise ValueError('an unnamed leaf cannot be serialized')
-        suffix = format_label(item.label) + format_length(item.length)
+        suffix = format_label(item.label)
+        if item.note is not None:
+            suffix += format_annotation(item.note)
+        suffix += format_length(item.length)
         if item.children:
             yield '('
             todo.append(')' + suffix)
