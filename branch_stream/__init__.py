@@ -1,4 +1,5 @@
 from .annotation import format_label
+from .checkpoint import CheckpointError
 from .emit import newick
 from .errors import ParseError
 from .forest import parse_forest

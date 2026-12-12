@@ -18,6 +18,33 @@ print(summarize(record.root))
 使用 `feed(bytes)` 写入任意分块，`drain()` 消费已提交树，`finish()` 宣告输入结束。错误有稳定的类别与 UTF-8 字节位置，错误前提交的树仍能读取。
 支持词元、双单引号转义、下划线转空格、非负十进制长度、嵌套的忽略注释、一流多树。叶名和结尾分号必填，允许单叶树。入口由调用方负责及时排空结果。
 
+## 断点移交
+
+`Stream.checkpoint()`（别名 `save_progress()`）返回可跨进程保存的 `bytes`，
+`Stream.restore(data)` 用它与源端提供的剩余字节继续读取：
+
+```python
+from branch_stream import Stream
+
+stream = Stream()
+stream.feed(prefix)                 # 本进程已收到的字节
+saved = stream.checkpoint()         # 只保留未确认进度，可写入文件
+# ... 旧进程退出 ...
+stream = Stream.restore(saved)
+stream.feed(remaining_bytes)        # 源端只提供余下的字节
+stream.finish()
+records = stream.drain()
+```
+
+检查点只包含尚未经 `drain()` 确认的内容（未完成的 UTF-8 字符、词元、注释、
+引号标签、未闭合的帧与草稿、已提交但未排空的树），因此其大小与接手后的工作量只取决于
+尚未完成或尚未确认的部分，与已排空的历史长度无关。断点可落在任意字节处，
+包括多字节字符、词元、注释或引号标签中间；续传分块不影响得到的树、树编号、
+原文起止位置，以及错误的类别与位置。恢复时默认沿用保存的 `Limits`，
+也可用 `Stream.restore(saved, limits=...)` 覆盖。若解析已经报错，检查点仍会带上
+错误之前尚未排空的树以及该错误本身；恢复后 `feed()`/`finish()` 继续抛
+`RuntimeError`，`drain()` 照常取走已提交的树。
+
 ## 拓扑比较
 
 ```python
